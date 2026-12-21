@@ -75,8 +75,8 @@ Kullanılan yerel modeller:
 ### 3.1 Projeyi indirin ve Python ortamını kurun
 
 ```bash
-git clone <depo-adresi> finans-agent
-cd finans-agent
+git clone https://github.com/BunyaminAslan/Softtech_BootCamp.git
+cd Softtech_BootCamp
 
 python -m venv .venv
 # Windows (PowerShell):  .venv\Scripts\Activate.ps1
@@ -275,7 +275,7 @@ Rapor terminalde gösterilir ve iki dosya olarak kaydedilir:
 | `reports/2026-11.html` | **Okumak için.** Çift tıklayın veya terminalde yazdırılan `file:///...` bağlantısını açın. Özet kartları, grafikler, renkli değişim okları; açık/koyu tema; yazdırılabilir (Ctrl+P → PDF). Tek dosyadır, internet bağlantısı gerektirmez ve hiçbir harici kaynak yüklemez. |
 | `reports/2026-11.md` | Metin olarak saklamak / paylaşmak için (Markdown). |
 
-![Örnek HTML rapor](docs/rapor_ornek.png)
+
 
 <sub>Sentetik örnek verilerle üretilmiş Kasım 2026 raporu (HTML, açık tema).</sub>
 
