@@ -100,7 +100,15 @@ class Context:
         self.chroma_path = EVAL_DIR / "chroma"
 
     def has_db(self) -> bool:
-        return self.db_path.exists()
+        """Değerlendirme DB'si kurulmuş mu? Dosyanın varlığı yetmez: yarıda kalan bir 'kategori'
+        çalıştırması boş bir DB dosyası bırakabilir (Repository bağlanınca dosyayı oluşturur)."""
+        if not self.db_path.exists():
+            return False
+        repo = self.repo()
+        try:
+            return repo.count_transactions() > 0
+        finally:
+            repo.close()
 
     def repo(self) -> Repository:
         return Repository(self.db_path)
@@ -391,7 +399,7 @@ def main(argv: list[str] | None = None) -> int:
     results: list[SectionResult] = []
     try:
         if any(s in sections for s in ("tespit", "soru", "rapor")) and "kategori" not in sections and not ctx.has_db():
-            console.print("[yellow]Değerlendirme DB'si yok; önce 'kategori' bölümü çalıştırılıyor.[/yellow]")
+            console.print("[yellow]Değerlendirme DB'si yok veya boş; önce 'kategori' bölümü çalıştırılıyor.[/yellow]")
             sections.insert(0, "kategori")
         runners = {"ekstre": lambda: eval_statements(ctx), "kategori": lambda: eval_categorization(ctx),
                    "tespit": lambda: eval_detection(ctx), "soru": lambda: eval_questions(ctx, only),
