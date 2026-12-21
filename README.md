@@ -16,9 +16,8 @@ Farklı bankalara ait kredi kartı ekstrelerini (PDF) okuyan, harcamaları kateg
 6. [Gizlilik ve güvenlik](#6-gizlilik-ve-güvenlik)
 7. [Mimari](#7-mimari)
 8. [Kullanılan teknolojiler](#8-kullanılan-teknolojiler)
-9. [Testler ve değerlendirme](#9-testler-ve-değerlendirme)
-10. [Komutlarda çalışan agent'lar](#10-komutlarda-çalışan-agentlar)
-11. [Temel teknolojiler ve projede nerede kullanıldıkları](#11-temel-teknolojiler-ve-projede-nerede-kullanıldıkları)
+9. [Komutlarda çalışan agent'lar](#9-komutlarda-çalışan-agentlar)
+10. [Temel teknolojiler ve projede nerede kullanıldıkları](#10-temel-teknolojiler-ve-projede-nerede-kullanıldıkları)
 
 ---
 
@@ -564,50 +563,9 @@ flowchart LR
 
 ---
 
-## 9. Testler ve değerlendirme
+## 9. Komutlarda çalışan agent'lar
 
-### 9.1 Testler
-
-```bash
-pytest                 # LLM gerektirmeyen testler (~200 test, ~30 sn)
-pytest -m llm          # gerçek yerel LLM ve embedding ile agent testleri (~60 test, LM Studio açık olmalı, ~1 saat)
-pytest -m llm tests/test_supervisor.py     # tek dosya
-```
-
-- Agent davranışı (kategorizasyon, Analist, Danışman, Supervisor, LLM ile çıkarma, RAG) **gerçek modelle** test edilir; sahte LLM kullanılmaz. Beklenen rakamlar testte SQL ile hesaplanır.
-- Hata yolları (geçersiz/eksik LLM çıktısı, uydurma rakam) gerçek çağrının çıktısı bozularak test edilir.
-- `tests/test_error_scenarios.py` hata senaryolarını CLI üzerinden doğrular: şifreli/bozuk PDF, aynı ekstrenin tekrar yüklenmesi, LM Studio kapalı, veri olmayan ay, belirsiz soru, kapsam dışı soru.
-
-### 9.2 Değerlendirme — `evaluate.py`
-
-```bash
-python evaluate.py                                 # tüm bölümler (~15–20 dk)
-python evaluate.py --bolum ekstre,kategori,tespit  # seçilen bölümler
-python evaluate.py --bolum soru --sorular 1,2,9    # seçilen sorular
-```
-
-Değerlendirme kendi veritabanını `data/eval/` altında kurar (yüklediğiniz verilere dokunmaz) ve sonucu `reports/degerlendirme_<zaman>.md` dosyasına yazar.
-
-Son sonuçlar (`qwen3-14b`, RTX 3060 12 GB):
-
-| Bölüm | Ölçüt | Kabul kriteri | Sonuç |
-|---|---|---|---|
-| Ekstre | Toplam doğrulaması | %100 | ✅ 13/13 (12 şablon + 1 LLM ile okunan banka) |
-| Kategori | Doğruluk (sorulanlar hariç) | ≥ %85 | ✅ %90 (27/30) |
-| Kategori | Belirsiz işyerleri soruldu | hepsi | ✅ 3/3 |
-| Tespit | Planlı abonelikler / mükerrer abonelik | hepsi | ✅ 5/5 + Netflix (2 kart) |
-| Tespit | Planlı anomaliler | hepsi | ✅ 2/2 |
-| Tespit | Kalan taksitler | ground truth ile aynı | ✅ 2026-12: 6.500,00 · 2027-01: 2.500,00 |
-| Soru-cevap | Routing (soru tipi + doğru araç) | ≥ %90 | ✅ %100 (10/10) |
-| Soru-cevap | Cevapta SQL ile hesaplanan değer | hepsi | ✅ 10/10 |
-| Soru-cevap | Ortalama gecikme | — | ~55 sn |
-| Rapor | Girdide olmayan rakam | 0 | ✅ 0 (5 öneri) |
-
----
-
-## 10. Komutlarda çalışan agent'lar
-
-### 10.1 `finans yukle` — Ingestion → Kategorizasyon → (insan onayı) → Kayıt
+### 9.1 `finans yukle` — Ingestion → Kategorizasyon → (insan onayı) → Kayıt
 
 `yukle` komutu bir **LangGraph** akışı (`app/graph.py`) çalıştırır. Akışın düğümleri sırayla iki agent'ı çağırır:
 
@@ -635,7 +593,7 @@ flowchart LR
     DB --> RAG[(Chroma indeksi)]
 ```
 
-### 10.2 `finans sor` — Sınıflandırıcı → Supervisor → Analist / Arama
+### 9.2 `finans sor` — Sınıflandırıcı → Supervisor → Analist / Arama
 
 `sor` komutu **Supervisor Agent**'ı (`app/agents/supervisor.py`) çalıştırır. Supervisor işi kendisi yapmaz: diğer agent'ları birer araç olarak çağırır ("agents as tools" deseni).
 
@@ -671,7 +629,7 @@ flowchart TB
 
 ---
 
-## 11. Temel teknolojiler ve projede nerede kullanıldıkları
+## 10. Temel teknolojiler ve projede nerede kullanıldıkları
 
 [Bölüm 8](#8-kullanılan-teknolojiler) hangi teknolojinin seçildiğini ve nedenini özetler. Bu bölüm her temel teknolojinin kodda nerede ve nasıl kullanıldığını gösterir.
 
