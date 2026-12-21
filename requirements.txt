@@ -1,0 +1,22 @@
+# Çekirdek
+pydantic>=2.7
+python-dotenv>=1.0
+typer>=0.12
+rich>=13.7
+
+# PDF
+pdfplumber>=0.11
+fpdf2>=2.7
+
+# Agent katmanı
+langchain>=1.0
+langgraph>=1.0
+langchain-openai>=1.0   # LM Studio (OpenAI uyumlu yerel API)
+langgraph-checkpoint-sqlite>=2.0
+
+# RAG — embedding LM Studio'dan (Qwen3-Embedding-0.6B, OpenAI uyumlu API)
+chromadb>=0.5
+openai>=1.0
+
+# Test
+pytest>=8.0
