@@ -1,7 +1,7 @@
-"""Aylık raporu tek dosyalık, okunabilir bir HTML sayfasına çevirir (FR-22, FR-24).
+"""Aylık raporu tek dosyalık, okunabilir bir HTML sayfasına çevirir.
 
 Markdown raporuyla aynı veriyi (build_report_data) ve aynı doğrulanmış LLM metnini kullanır.
-Sayfa kendi içinde tamamdır: harici CSS/JS/font/CDN yok (NFR-01 — rapor açılırken ağ isteği
+Sayfa kendi içinde tamamdır: harici CSS/JS/font/CDN yok (rapor açılırken ağ isteği
 yapılmaz). Ekstreden gelen tüm metinler (işyeri adı, açıklama) HTML-escape edilir.
 """
 

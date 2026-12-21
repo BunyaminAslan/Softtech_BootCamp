@@ -13,7 +13,7 @@ from app.config import get_settings
 
 
 class LLMUnavailableError(Exception):
-    """Yerel LLM sunucusuna bağlanılamadı (doc §12.3: 'Ollama kapalı' senaryosu)."""
+    """Yerel LLM sunucusuna bağlanılamadı (LM Studio kapalı)."""
 
 
 def check_llm(timeout: float = 3) -> None:
@@ -47,7 +47,7 @@ def get_chat_model(max_tokens: int | None = None) -> ChatOpenAI:
         base_url=s.llm_base_url,
         api_key=s.llm_api_key,
         model=s.agent_model,
-        temperature=0,  # NFR-04
+        temperature=0,
         timeout=s.llm_timeout,
         max_retries=1,
         max_tokens=max_tokens,

@@ -1,4 +1,4 @@
-"""Aylık raporu Markdown'a çevirir (FR-22, FR-24). Tablolar ve rakamlar kodla basılır;
+"""Aylık raporu Markdown'a çevirir. Tablolar ve rakamlar kodla basılır;
 LLM'den yalnızca yorum ve öneri metni gelir (post-check'ten geçmiş olarak)."""
 
 from __future__ import annotations

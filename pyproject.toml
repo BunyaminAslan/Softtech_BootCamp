@@ -16,8 +16,3 @@ include = ["app*"]
 
 [tool.setuptools.package-data]
 app = ["db/*.sql"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "-m 'not llm'"
-markers = ["llm: gerçek yerel LLM gerektirir (çalıştırmak için: pytest -m llm)"]

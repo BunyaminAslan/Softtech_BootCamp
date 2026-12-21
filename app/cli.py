@@ -93,7 +93,7 @@ def _parse_category(value: str) -> str | None:
 
 
 def _ask_questions(questions: list[dict]) -> dict[str, str | None]:
-    """FR-14: belirsiz merchant'lar tek listede gösterilir, sonra tek tek cevaplanır."""
+    """Belirsiz merchant'lar tek listede gösterilir, sonra tek tek cevaplanır."""
     console.print(f"\n[bold]{len(questions)} işyeri için kategoriden emin olunamadı.[/bold]")
     table = Table(show_lines=True)
     for col in ("#", "İşyeri", "Örnek işlem(ler)", "Öneri"):
@@ -162,7 +162,7 @@ def load(paths: list[str] = typer.Argument(..., help="Ekstre PDF dosyaları")) -
     repo.close()
 
 
-# ---------------------------------------------------------------- rapor (FR-22–24)
+# ---------------------------------------------------------------- rapor
 @app.command("rapor")
 def report(
     ay: str = typer.Option(..., "--ay", help="Rapor ayı, YYYY-MM (örn. 2026-11)"),
@@ -278,7 +278,7 @@ def search(
         console.print(f"[cyan]İpucu:[/cyan] Toplam/tutar hesabı için: finans sor \"{sorgu}\"")
 
 
-# ---------------------------------------------------------------- soru-cevap (FR-25–28)
+# ---------------------------------------------------------------- soru-cevap
 EXIT_WORDS = {"", "çık", "cik", "exit", "quit", "q"}
 
 
@@ -351,7 +351,7 @@ def ask(soru: str | None = typer.Argument(None, help="Tek soru; verilmezse etkil
         repo.close()
 
 
-# ---------------------------------------------------------------- kurallar (FR-29)
+# ---------------------------------------------------------------- kurallar
 rules_app = typer.Typer(help="Kayıtlı kategori kurallarını listele, düzenle, sil")
 app.add_typer(rules_app, name="kurallar")
 

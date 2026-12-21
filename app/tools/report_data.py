@@ -1,6 +1,6 @@
-"""Aylık rapor verisi (FR-22) ve tasarruf fırsatları (FR-23) — tamamen kodla hesaplanır.
+"""Aylık rapor verisi ve tasarruf fırsatları — tamamen kodla hesaplanır.
 
-Danışman agent bu yapıyı girdi olarak alır; kendisi rakam hesaplamaz (BR-07). Yıllık tasarruf
+Danışman agent bu yapıyı girdi olarak alır; kendisi rakam hesaplamaz. Yıllık tasarruf
 gibi türetilmiş rakamlar da burada hesaplanıp hazır verilir.
 """
 
@@ -17,7 +17,7 @@ INCREASE_MIN_TL = 500.0
 
 
 class NoDataError(Exception):
-    """Seçilen ay için ekstre verisi yok (doc §12.3)."""
+    """Seçilen ay için ekstre verisi yok."""
 
 
 def _d(result: dict) -> Any:
@@ -126,7 +126,7 @@ def savings_opportunities(data: dict, subs: dict, anomalies: dict) -> list[dict]
                 "cancel_cheapest_yearly": fmt_tl(round(cheapest["monthly_amount"] * 12, 2)),
                 "cheapest": cheapest["merchant"],
             },
-            "basis": "abonelik tespiti (FR-18)",
+            "basis": "abonelik tespiti",
         })
 
     for c in data["category_changes"]:
@@ -141,7 +141,7 @@ def savings_opportunities(data: dict, subs: dict, anomalies: dict) -> list[dict]
                     "difference": fmt_tl(round(cur - avg, 2)), "change_vs_avg": fmt_pct(c["change_vs_avg_pct"]),
                     "months_compared": ", ".join(data["compared_months"]),
                 },
-                "basis": "kategori değişimi (FR-16)",
+                "basis": "kategori değişimi",
             })
 
     for fee in data["card_fees"]:
@@ -150,7 +150,7 @@ def savings_opportunities(data: dict, subs: dict, anomalies: dict) -> list[dict]
                 "id": f"aidat_{fee['card']}",
                 "type": "kart_aidati",
                 "facts": {"bank": fee["bank"], "card": f"*{fee['card']}", "annual_fee": fmt_tl(fee["annual_fee"])},
-                "basis": "kart maliyetleri (FR-21)",
+                "basis": "kart maliyetleri",
             })
         interest_like = round(fee["interest"] + fee["tax"], 2)
         if interest_like:
@@ -159,14 +159,14 @@ def savings_opportunities(data: dict, subs: dict, anomalies: dict) -> list[dict]
                 "type": "faiz_ve_vergi",
                 "facts": {"bank": fee["bank"], "card": f"*{fee['card']}", "interest": fmt_tl(fee["interest"]),
                           "tax": fmt_tl(fee["tax"]), "total": fmt_tl(interest_like)},
-                "basis": "kart maliyetleri (FR-21): gecikme/eksik ödeme faizi",
+                "basis": "kart maliyetleri: gecikme/eksik ödeme faizi",
             })
         if fee["cash_advance_fee"]:
             ops.append({
                 "id": f"avans_{fee['card']}",
                 "type": "nakit_avans_ucreti",
                 "facts": {"bank": fee["bank"], "card": f"*{fee['card']}", "fee": fmt_tl(fee["cash_advance_fee"])},
-                "basis": "kart maliyetleri (FR-21)",
+                "basis": "kart maliyetleri",
             })
 
     for a in anomalies["anomalies"]:
@@ -175,6 +175,6 @@ def savings_opportunities(data: dict, subs: dict, anomalies: dict) -> list[dict]
             "type": "anormal_islem",
             "facts": {"date": a["date"], "merchant": a["merchant"], "amount": fmt_tl(a["amount"]),
                       "card": f"*{a['card']}", "reason": "; ".join(a["reasons"])},
-            "basis": f"anomali tespiti (FR-19), işlem #{a['id']}",
+            "basis": f"anomali tespiti, işlem #{a['id']}",
         })
     return ops

@@ -1,10 +1,10 @@
-"""Anlamsal işlem arama (RAG, doc.md §10 ve §9.5 `search_transactions`).
+"""Anlamsal işlem arama (RAG, `search_transactions`).
 
 - Embedding: LM Studio (OpenAI uyumlu /v1/embeddings), model `EMBEDDING_MODEL`. Varsayılan çok dilli
-  Qwen3-Embedding-0.6B (nomic Türkçe anlamda zayıf kaldı, TODO Q-03). Modele özgü önekler
+  Qwen3-Embedding-0.6B (nomic Türkçe anlamda zayıf kaldı). Modele özgü önekler
   `EMBEDDING_PREFIXES` ile embedder içinde eklenir (Qwen3: sorguya talimat; nomic: search_document/query).
 - Vektör deposu: Chroma (kalıcı, `CHROMA_PATH`), koleksiyon `transactions`, kosinüs uzaklığı.
-  Chroma'nın kendi varsayılan embedding modeli kullanılmaz (indirme yok, NFR-01); vektörleri biz veririz.
+  Chroma'nın kendi varsayılan embedding modeli kullanılmaz (indirme yok); vektörleri biz veririz.
 - Eşitleme artımlıdır: doküman metni değişen (örn. kategori değişti) işlemler yeniden gömülür,
   DB'de olmayanlar indeksten silinir.
 - Arama sonucu ham işlem kayıtlarıdır; rakamlar SQL'deki değerlerdir (LLM hesaplamaz).
@@ -83,7 +83,7 @@ def _category_hint(category: str | None) -> str:
 
 
 def document_text(row) -> str:
-    """doc.md §10: "{tarih} {merchant} {ham_aciklama} {tutar} TL {kategori}" (+ kategori açıklaması, tip, taksit)."""
+    """Indekslenen metin: "{tarih} {merchant} {ham_aciklama} {tutar} TL {kategori}" (+ kategori açıklaması, tip, taksit)."""
     merchant = display_name(row["merchant"]) if row["merchant"] else ""
     amount = f"{from_cents(row['amount_cents']):.2f}"
     category = row["category"] or ""

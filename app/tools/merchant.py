@@ -1,4 +1,4 @@
-"""Merchant normalizasyonu (FR-09).
+"""Merchant normalizasyonu.
 
 Ham açıklamadan gruplamada kullanılacak kanonik merchant anahtarı üretir:
     "YS*YEMEKSEPETI IST 34"  → "YEMEKSEPETI"

@@ -1,7 +1,7 @@
-"""Supervisor agent'ı — soru-cevap modu (doc.md §9.5, FR-25–28).
+"""Supervisor agent'ı — soru-cevap modu.
 
 Akış (her soru):
-1. Sınıflandırma (FR-25): `sayisal` | `anlamsal` | `karma` | `rapor` | `kapsam_disi`. Son mesajlar da verilir
+1. Sınıflandırma: `sayisal` | `anlamsal` | `karma` | `rapor` | `kapsam_disi`. Son mesajlar da verilir
    ki "peki bir önceki ay?" gibi takip soruları doğru sınıflansın.
 2. `kapsam_disi` → LLM çağrılmadan kibar ret.
 3. Diğerleri → Supervisor (`create_agent`, eğitimdeki Hafta 5 "agents as tools" deseni) iki araçla:
@@ -10,9 +10,9 @@ Akış (her soru):
      LLM ile değerlendirme/re-rank → gerekirse düzeltilmiş yeniden arama)
    - `list_reports()`: oluşturulmuş aylık rapor dosyaları (reports/YYYY-MM.html|md), en yeni önce
    Sınıflandırma, soruyla birlikte ipucu olarak verilir.
-4. Post-check (BR-07): son cevaptaki rakam/tarihler bu turdaki araç çıktılarında yoksa bir kez geri
+4. Post-check: son cevaptaki rakam/tarihler bu turdaki araç çıktılarında yoksa bir kez geri
    bildirimle yeniden ürettirilir; yine kalırsa cevap `verified=False` ile döner (CLI uyarı gösterir).
-5. Kısa süreli hafıza (FR-28): checkpointer + thread_id (CLI'da SqliteSaver, `data/memory.db`).
+5. Kısa süreli hafıza: checkpointer + thread_id (CLI'da SqliteSaver, `data/memory.db`).
 """
 
 from __future__ import annotations
@@ -275,7 +275,7 @@ class SupervisorAgent:
         if kind is QuestionType.OUT_OF_SCOPE:
             fixed = OUT_OF_SCOPE_ANSWER
             trace.emit(trace.SUPERVISOR, "Ekstre verisiyle ilgisiz; analiz yapmadan kibarca reddediyorum.")
-        elif needs_period:  # doc §12.3: belirsiz soru → hangi dönem olduğunu sor (rakam verme)
+        elif needs_period:  # belirsiz soru → hangi dönem olduğunu sor (rakam verme)
             fixed = period_question(self.context_facts["data_months"])
             trace.emit(trace.SUPERVISOR, "Dönem belirtilmemiş; tahmin yürütmek yerine hangi dönem olduğunu soruyorum.")
         if fixed is not None:

@@ -1,4 +1,4 @@
-"""Ingestion agent (doc.md §9.1).
+"""Ingestion agent.
 
 Strateji:
   0. PDF metni çıkarılır ve PII maskelenir (şablon da LLM de yalnızca maskeli metni görür).
@@ -40,7 +40,7 @@ class IngestionAgent:
 
     def run(self, path: Path | str) -> ParsedStatement:
         path = Path(path)
-        # FR-07: metin çıkarılır çıkarılmaz maskelenir; ham metin hiçbir adıma aktarılmaz
+        # metin çıkarılır çıkarılmaz maskelenir; ham metin hiçbir adıma aktarılmaz
         masked = mask_pii(extract_text(path))  # PdfReadError yukarı iletilir
         text = masked.text
         digest = file_hash(path)

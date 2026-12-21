@@ -1,4 +1,4 @@
-"""Tanınmayan banka formatları için LLM ile ekstre çıkarma (doc.md §9.1, `llm_extract`).
+"""Tanınmayan banka formatları için LLM ile ekstre çıkarma (`llm_extract`).
 
 Girdi her zaman PII maskelenmiş metindir. Çıktı Pydantic şemasına zorlanır, ardından
 deterministik dönüşüm ve Ingestion agent'taki toplam doğrulamasından geçer.

@@ -1,4 +1,4 @@
-"""Analist agent'ı (doc.md §9.3).
+"""Analist agent'ı.
 
 Sayısal soruları yalnızca parametreli analiz araçlarıyla (app/tools/sql_queries.py) cevaplar.
 Serbest SQL yoktur; LLM rakam hesaplamaz, araç çıktısındaki rakamları kullanır.
@@ -167,7 +167,7 @@ class AnalystAgent:
         )
 
     def ask(self, question: str) -> AnalystAnswer:
-        """Soruyu cevaplar; cevaptaki rakamlar araç çıktılarında yoksa bir kez yeniden ürettirir (BR-07)."""
+        """Soruyu cevaplar; cevaptaki rakamlar araç çıktılarında yoksa bir kez yeniden ürettirir."""
         messages: list = [("user", question)]
         tools_used: list[str] = []
         outputs: list[dict] = []

@@ -1,4 +1,4 @@
-"""Kural yönetimi ve yeniden kategorizasyon (FR-29, `finans kurallar`).
+"""Kural yönetimi ve yeniden kategorizasyon (`finans kurallar`).
 
 Kural düzenlenir veya silinirse, kalıba uyan işlemler kategorizasyon agent'ının aynı yolundan
 (kural → önbellek → LLM) yeniden geçer. LLM emin değilse merchant yine kullanıcıya sorulur.

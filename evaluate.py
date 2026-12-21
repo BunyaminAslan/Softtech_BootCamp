@@ -1,4 +1,4 @@
-"""Finans Agent değerlendirmesi (doc §12.2 kabul kriterleri, README §8). Eğitimdeki Hafta 5 evaluate.py deseni.
+"""Finans Agent değerlendirmesi (kabul kriterleri). Eğitimdeki Hafta 5 evaluate.py deseni.
 
 Gerçek yerel LLM (LM Studio) ve embedding modeliyle çalışır; sentetik ekstreler ve `ground_truth.json` kullanılır.
 Kullanıcının verisine (data/finans.db) dokunmaz: kendi DB'si `data/eval/` altındadır.

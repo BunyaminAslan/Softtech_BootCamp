@@ -1,11 +1,11 @@
-"""Kategorizasyon agent'ı (doc.md §9.2).
+"""Kategorizasyon agent'ı.
 
-Sıra (FR-10): kullanıcı kuralı → merchant önbelleği → LLM.
-- Ödeme ve nakit avans: kategori yok (FR-13).  Ücret/faiz: "Kart Maliyetleri" (BR-05).
-- İade: aynı merchant'ın kategorisini alır (BR-02); harcamayla aynı yoldan geçer.
-- LLM güveni eşiğin altındaysa merchant kullanıcıya sorulur (FR-11). Sorular merchant başına
-  tekil ve tüm ekstreler için tek seferde toplanır (FR-14).
-- Kullanıcı cevabı `rules` tablosuna yazılır (FR-12); soruyu atlarsa "Diğer" atanır.
+Sıra: kullanıcı kuralı → merchant önbelleği → LLM.
+- Ödeme ve nakit avans: kategori yok.  Ücret/faiz: "Kart Maliyetleri".
+- İade: aynı merchant'ın kategorisini alır; harcamayla aynı yoldan geçer.
+- LLM güveni eşiğin altındaysa merchant kullanıcıya sorulur. Sorular merchant başına
+  tekil ve tüm ekstreler için tek seferde toplanır.
+- Kullanıcı cevabı `rules` tablosuna yazılır; soruyu atlarsa "Diğer" atanır.
 """
 
 from __future__ import annotations
@@ -232,7 +232,7 @@ class CategorizerAgent:
         results: dict[str, tuple[Category, float]] = {}
         for i in range(0, len(samples), BATCH_SIZE):
             batch = samples[i:i + BATCH_SIZE]
-            for attempt in (1, 2):  # §9.2: geçersiz/eksik çıktıda 1 kez yeniden dene
+            for attempt in (1, 2):  # geçersiz/eksik çıktıda 1 kez yeniden dene
                 todo = [s for s in batch if s.merchant not in results]
                 if not todo:
                     break

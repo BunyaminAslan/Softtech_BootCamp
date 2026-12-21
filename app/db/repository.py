@@ -22,7 +22,7 @@ def from_cents(cents: int) -> Decimal:
 
 
 class DuplicateStatementError(Exception):
-    """Aynı ekstre daha önce yüklenmiş (FR-06)."""
+    """Aynı ekstre daha önce yüklenmiş."""
 
 
 class Repository:
@@ -161,7 +161,7 @@ class Repository:
             """
         ).fetchall()
 
-    # ---- Kurallar (FR-12, FR-29) --------------------------------------
+    # ---- Kurallar --------------------------------------
     def find_rule(self, merchant: str) -> sqlite3.Row | None:
         """Merchant'a uyan en uzun kural (kalıp merchant içinde geçiyorsa eşleşir)."""
         return self._conn.execute(

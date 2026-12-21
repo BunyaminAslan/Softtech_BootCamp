@@ -1,6 +1,6 @@
 """LangGraph akışları.
 
-İşleme akışı (`finans yukle`, doc.md §8.2):
+İşleme akışı (`finans yukle`):
 
     ingest ──► categorize ──► (soru var mı?) ──► ask_user [interrupt] ──► save
                                    └───────────────── hayır ─────────────────┘
@@ -83,7 +83,7 @@ def build_ingest_graph(repo: Repository, ingestion: IngestionAgent, categorizer:
             info = dict(file=path.name, bank=st.bank, card=st.card_last4,
                         period=f"{st.period_start:%d.%m.%Y} - {st.period_end:%d.%m.%Y}",
                         txn_count=len(parsed.transactions), notes=list(ingestion.attempts_log))
-            if repo.find_duplicate(parsed) is not None or st.file_hash in seen_hashes:  # FR-06
+            if repo.find_duplicate(parsed) is not None or st.file_hash in seen_hashes:
                 results.append(FileResult(**info, status="duplicate"))
                 continue
             seen_hashes.add(st.file_hash)

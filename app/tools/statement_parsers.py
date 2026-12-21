@@ -394,7 +394,7 @@ TEMPLATES: list[BankTemplate] = [
 
 
 def detect_bank(text: str) -> BankTemplate | None:
-    """FR-02: metne uyan banka şablonunu döner; tanınmazsa None."""
+    """Metne uyan banka şablonunu döner; tanınmazsa None."""
     return next((t for t in TEMPLATES if t.matches(text)), None)
 
 

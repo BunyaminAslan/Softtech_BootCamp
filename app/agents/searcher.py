@@ -1,4 +1,4 @@
-"""Arama agent'ı — agentic (corrective) RAG, LangGraph (doc.md §10, FR-27).
+"""Arama agent'ı — agentic (corrective) RAG, LangGraph.
 
 Saf vektör araması soruyu anlamaz ("Ağustos ayında" filtre olmaz), her zaman en yakın k sonucu döndürür
 (eşleşme olmasa bile) ve sonuçları denetlemez. Bu agent:
@@ -13,7 +13,7 @@ Saf vektör araması soruyu anlamaz ("Ağustos ayında" filtre olmaz), her zaman
 - grade (LLM): her adayı soruya göre değerlendirir (re-rank): yalnızca gerçekten ilgili olanların kimliklerini
   ilgi sırasıyla döndürür; yetersizse farklı ifade/filtreyle yeniden arama planı önerir.
 - LLM rakam yazmaz: sonuç tablosu seçilen kimliklerin veritabanı kayıtlarıdır. Kısa açıklama notu rakam
-  içermemeli; içerirse post-check (BR-07) ile atılır.
+  içermemeli; içerirse post-check ile atılır.
 """
 
 from __future__ import annotations

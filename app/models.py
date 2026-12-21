@@ -138,7 +138,7 @@ def add_months(year: int, month: int, n: int) -> tuple[int, int]:
 
 
 def accounting_month(txn: Transaction, statement: Statement | None = None) -> str:
-    """Bir işlemin analizde hangi aya sayılacağını belirler (BR-04, karar 2026-12-13, T-01'in yerine).
+    """Bir işlemin analizde hangi aya sayılacağını belirler.
 
     Ekstre bir aya aittir: hesap kesim tarihinin ayı. Ekstredeki tüm işlemler (taksitler dahil,
     önceki aydan sarkan günler dahil) o ayın gideri sayılır. Ekstre bilinmiyorsa işlem tarihinin ayı.

@@ -1,11 +1,11 @@
-"""Sentetik kredi kartı ekstreleri üretir (doc.md §12.1).
+"""Sentetik kredi kartı ekstreleri üretir.
 
 3 hayali banka, her biri farklı PDF formatında, Ağustos–Kasım 2026 dönemleri (4 ay).
 Her işlemin doğru tipi/kategorisi `data/samples/ground_truth.json` dosyasına yazılır.
 
 Kasıtlı olarak içerilenler:
 - Ödeme satırı ve iade (iade bir sonraki ekstrede)
-- Taksitli işlemler; biri dönem öncesi tarihli (TODO T-01)
+- Taksitli işlemler; biri dönem öncesi tarihli
 - Aynı aboneliğin (NETFLIX) iki farklı karttan çekilmesi
 - Yıllık kart ücreti, gecikme faizi + BSMV/KKDF, nakit avans + ücreti
 - Anormal yüksek tutar (yeni merchant) ve aynı gün mükerrer işlem
@@ -203,7 +203,7 @@ def build_cards() -> list[Card]:
     add(pusula, date(2026, 10, 15), "PEGASUS HAVA YOLLARI", "2340.00", T.SPEND, C.TRAVEL, "Pegasus")
 
     # --- Taksit planları: (alışveriş tarihi, açıklama, merchant, kategori, toplam, taksit sayısı)
-    kuzey.installment_plans.append(dict(  # T-01: dönem öncesi tarihli taksit (Temmuz)
+    kuzey.installment_plans.append(dict(  # dönem öncesi tarihli taksit (Temmuz)
         purchase=date(2026, 7, 10), desc="MEDIAMARKT ATASEHIR", merchant="MediaMarkt",
         category=C.ELECTRONICS, total=D("15000.00"), n=6))
     lacivert.installment_plans.append(dict(
@@ -281,9 +281,9 @@ def _statement_index_for(card: Card, d: date) -> int:
     return (year * 12 + month) - (first_year * 12 + first_month)
 
 
-# ---------------------------------------------------------------- muhasebe ayı (T-01)
+# ---------------------------------------------------------------- muhasebe ayı
 def expected_accounting_month(t: Txn, period_end: date) -> str:
-    """BR-04 kararı: ekstredeki her işlem ekstrenin (hesap kesim tarihinin) ayına yazılır."""
+    """Muhasebe ayı kuralı: ekstredeki her işlem ekstrenin (hesap kesim tarihinin) ayına yazılır."""
     return f"{period_end:%Y-%m}"
 
 
@@ -461,7 +461,7 @@ def ground_truth(statements: list[StatementData], files: list[str]) -> dict:
             {"type": "high_amount", "merchant": "Luxe Steakhouse", "date": "2026-11-08", "amount": "7850.00"},
             {"type": "duplicate", "merchant": "Yemeksepeti", "date": "2026-11-12", "amount": "312.50"},
         ],
-        # Kasım ekstrelerinden sonra kalan taksitler, gelecek ekstre ayına göre (BR-04: ekstre ayı)
+        # Kasım ekstrelerinden sonra kalan taksitler, gelecek ekstre ayına göre (ekstre ayı)
         # MediaMarkt 5/6 Kasım ekstresinde → 6/6 Aralık; IKEA (25 Eyl, kesim 20) 1/3 Ekim, 2/3 Kasım → 3/3 Aralık;
         # Teknosa 1/4 Ekim, 2/4 Kasım → 3/4 Aralık, 4/4 Ocak
         "remaining_installments": {
@@ -478,7 +478,7 @@ UNKNOWN_DIR = "unknown"
 
 
 def build_unknown_statement() -> StatementData:
-    """Şablonu olmayan 'Yıldız Finans' formatında tek ekstre (doc §12.3: tanınmayan banka)."""
+    """Şablonu olmayan 'Yıldız Finans' formatında tek ekstre (tanınmayan banka)."""
     card = Card("Yıldız Finans", "3333222211113456", 10, D("2150.00"), Decimal("1"))
     rows = [
         (date(2026, 10, 14), "MIGROS TICARET A.S.", "642.18", T.SPEND, C.GROCERY, "Migros"),

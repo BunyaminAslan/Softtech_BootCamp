@@ -1,6 +1,6 @@
-"""Rakam biçimlendirme ve LLM çıktısı rakam doğrulaması (doc §9.4 post-check, §12.2).
+"""Rakam biçimlendirme ve LLM çıktısı rakam doğrulaması.
 
-LLM rakam üretmez (BR-07): ürettiği metindeki her rakam, ona verilen girdi verisinde bulunmalıdır.
+LLM rakam üretmez: ürettiği metindeki her rakam, ona verilen girdi verisinde bulunmalıdır.
 `find_unverified_numbers(text, source)` metinde geçen ama kaynakta olmayan rakamları döner.
 """
 

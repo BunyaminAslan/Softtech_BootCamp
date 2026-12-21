@@ -1,4 +1,4 @@
-"""PII maskeleme (FR-07).
+"""PII maskeleme.
 
 Ekstre metni LLM'e ve sonraki adımlara gitmeden önce maskelenir:
 - Kart numarası  → `**** **** **** 1234` (yalnızca son 4 hane kalır)

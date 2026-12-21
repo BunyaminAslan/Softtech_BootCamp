@@ -1,10 +1,10 @@
-"""Danışman agent'ı (doc.md §9.4).
+"""Danışman agent'ı.
 
 Girdi: kodla hesaplanmış rapor verisi ve tasarruf fırsatları. Çıktı: kısa yorum + tasarruf önerileri.
 - Araç kullanmaz, rakam hesaplamaz; yalnızca verilen rakamları kullanır.
 - Post-check: metindeki her rakam girdide bulunmalı. Bulunmayan rakam varsa geri bildirimle yeniden
   üretilir (en fazla MAX_REGENERATIONS). Yine geçemeyen öneri rapordan çıkarılır, özet yerine
-  deterministik özet kullanılır. Böylece raporda girdide olmayan rakam bulunmaz (§12.2).
+  deterministik özet kullanılır. Böylece raporda girdide olmayan rakam bulunmaz.
 """
 
 from __future__ import annotations

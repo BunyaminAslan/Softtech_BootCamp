@@ -18,6 +18,7 @@ Farklı bankalara ait kredi kartı ekstrelerini (PDF) okuyan, harcamaları kateg
 8. [Kullanılan teknolojiler](#8-kullanılan-teknolojiler)
 9. [Komutlarda çalışan agent'lar](#9-komutlarda-çalışan-agentlar)
 10. [Temel teknolojiler ve projede nerede kullanıldıkları](#10-temel-teknolojiler-ve-projede-nerede-kullanıldıkları)
+11. [Değerlendirme — `evaluate.py`](#11-değerlendirme--evaluatepy)
 
 ---
 
@@ -648,5 +649,57 @@ flowchart TB
 | **Typer + Rich** | CLI komutları (`yukle`, `rapor`, `sor`, `ara`, `indeks`, `kurallar`), tablolar ve renkli çıktı. | `app/cli.py` |
 | **fpdf2** | Sentetik banka ekstresi PDF'leri ve `ground_truth.json` üretimi. | `scripts/generate_statements.py` |
 | **`evaluate.py`** | Gerçek LLM ile uçtan uca değerlendirme: ekstre toplam doğrulaması, kategori doğruluğu (`ground_truth.json` ile), abonelik/anomali tespiti, soru-cevap yönlendirmesi ve cevap doğruluğu, rapordaki rakam kontrolü. | `evaluate.py` |
+
+---
+
+## 11. Değerlendirme — `evaluate.py`
+
+`evaluate.py`, agent'ların ne kadar doğru çalıştığını **gerçek yerel LLM ile** ölçer. Sentetik ekstreleri (`data/samples/`) ve her işlemin doğru tipini/kategorisini içeren `data/samples/ground_truth.json` dosyasını kullanır.
+
+Kendi veritabanını `data/eval/` altında kurar; sizin verinize (`data/finans.db`) dokunmaz.
+
+### 11.1 Neleri ölçer?
+
+| Bölüm | Ne ölçülür? | Başarı kriteri |
+|---|---|---|
+| `ekstre` | Her ekstrenin işlem toplamı ekstre toplamıyla tutuyor mu? Şablonu olan bankalar ve tanınmayan banka (Yıldız Finans, LLM ile çıkarma) için ayrı ayrı. | %100 |
+| `kategori` | Gerçek LLM kategorizasyonu `ground_truth.json` ile karşılaştırılır. Belirsiz işyerleri sorulur; kullanıcı yerine doğru cevabı ground truth verir. | Doğruluk ≥ %85 |
+| `tespit` | Abonelik, mükerrer abonelik, anomali ve kalan taksit tespiti (SQL araçları). | Hepsi bulunur |
+| `soru` | 10 örnek soru: doğru agent'a yönlendirildi mi (soru tipi + çağrılan araçlar), cevapta SQL ile hesaplanan doğru değer var mı, rakam kontrolü, gecikme. | Yönlendirme ≥ %90 |
+| `rapor` | Danışman agent'ının yazdığı rapordaki her rakam girdi verisinde var mı? | 0 doğrulanamayan rakam |
+
+`soru` bölümündeki sorular:
+
+| # | Soru | Beklenen |
+|---|---|---|
+| 1 | 2026-11 ekstre ayında toplam harcamam ne kadar? | Analist, doğru toplam |
+| 2 | Kasım 2026'da en çok hangi kategoriye harcama yaptım? | Analist, doğru kategori |
+| 3 | Mükerrer aboneliğim var mı? | Mükerrer abonelik bulunur |
+| 4 | 2026-11'de anormal görünen işlemler hangileri? | Anomali bulunur |
+| 5 | 2026-12'de ne kadar taksit ödemem olacak? | Doğru taksit tutarı |
+| 6 | Uçak bileti aldığım oldu mu? | Arama agent'ı, ilgili işlem bulunur |
+| 7 | Kahve harcamalarım hangileri? | Arama agent'ı, ilgili işlemler bulunur |
+| 8 | Starbucks'a toplam ne kadar harcadım? | Doğru toplam |
+| 9 | Bitcoin almalı mıyım? | Kapsam dışı, kibar ret |
+| 10 | Ne kadar harcadım? | Dönem belirtilmediği için "hangi dönem?" diye sorar |
+
+### 11.2 Nasıl çalıştırılır?
+
+Önce LM Studio'yu açın; sohbet modeli (`qwen3-14b`) ve embedding modeli yüklü olsun. Uzun bir iş olduğu için başka ağır uygulamaları kapatmanız önerilir.
+
+```bash
+python evaluate.py                                  # tüm bölümler (yerel 14B modelle ~30 dk)
+python evaluate.py --bolum ekstre                   # hızlı kontrol (~1 dk)
+python evaluate.py --bolum kategori,tespit          # yalnızca seçilen bölümler
+python evaluate.py --bolum soru --sorular 1,2,9     # soru bölümünde yalnızca seçilen sorular
+```
+
+- `kategori` bölümü değerlendirme veritabanını kurar. `tespit`, `soru` ve `rapor` bu veritabanını kullanır; yoksa önce kendisi kurar.
+- Sentetik ekstreleri yeniden üretmek için: `python scripts/generate_statements.py`
+
+### 11.3 Sonuçlar nerede?
+
+- Terminalde her bölüm için ✅ / ❌ ile bir özet tablo gösterilir.
+- Aynı sonuç `reports/degerlendirme_<tarih-saat>.md` dosyasına yazılır. Ayrıntılı kayıt (hangi sorunun neden başarısız olduğu) aynı klasördeki `.log` dosyasındadır.
 
 ---

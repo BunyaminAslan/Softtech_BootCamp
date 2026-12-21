@@ -1,11 +1,11 @@
-"""SQL analiz fonksiyonları (doc.md §6.4, §9.3).
+"""SQL analiz fonksiyonları.
 
 Analist agent'ın araçlarıdır. Kurallar:
-- Serbest SQL yok: yalnızca bu dosyadaki parametreli fonksiyonlar (BR-07, §3 tasarım kararı).
+- Serbest SQL yok: yalnızca bu dosyadaki parametreli fonksiyonlar.
 - Tüm hesaplamalar kodla yapılır; LLM rakam üretmez.
 - Her fonksiyon `{"ok": True, "data": ...}` veya `{"ok": False, "error": "..."}` döner.
-- Ay parametreleri "YYYY-MM" biçimindedir ve `accounting_month` üzerinden çalışır (BR-04, T-01).
-- Harcama = harcama + iade (negatif) + ücret + faiz. Ödeme ve nakit avans harcama değildir (BR-01).
+- Ay parametreleri "YYYY-MM" biçimindedir ve `accounting_month` üzerinden çalışır.
+- Harcama = harcama + iade (negatif) + ücret + faiz. Ödeme ve nakit avans harcama değildir.
 - Tutarlar kuruş (INTEGER) ile toplanır, çıktıda TL olarak 2 haneli float verilir.
 """
 
@@ -27,11 +27,11 @@ from app.tools.txn_types import ascii_upper
 SPEND_TYPES = ("harcama", "iade", "ucret", "faiz")
 MONTH_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
-# Abonelik (FR-18, karar 2026-12-13: en az 4 ay; aynı ekstrede birden fazla işlem → abonelik değil)
+# Abonelik (en az 4 ay; aynı ekstrede birden fazla işlem → abonelik değil)
 SUBSCRIPTION_MIN_MONTHS = 4
 SUBSCRIPTION_AMOUNT_TOLERANCE = 0.10
 SUBSCRIPTION_MIN_GAP_DAYS, SUBSCRIPTION_MAX_GAP_DAYS = 25, 35
-# Anomali (FR-19a)
+# Anomali
 ANOMALY_SIGMA = 3
 ANOMALY_MIN_SAMPLES = 5
 
@@ -100,7 +100,7 @@ def _txn_dict(row) -> dict:
 
 
 def tool(func):
-    """QueryError ve beklenmeyen hataları `{ok: False}` yanıtına çevirir (§9.3 hata yönetimi)."""
+    """QueryError ve beklenmeyen hataları `{ok: False}` yanıtına çevirir."""
     def wrapper(*args, **kwargs):
         try:
             return func(*args, **kwargs)
@@ -118,7 +118,7 @@ class Analytics:
     # ------------------------------------------------------------ veri kapsamı
     @tool
     def data_coverage(self) -> dict:
-        """Yüklü veri hangi ayları ve kartları kapsıyor? (FR-26: veri yoksa tahmin yapma)"""
+        """Yüklü veri hangi ayları ve kartları kapsıyor? (veri yoksa tahmin yapma)"""
         months = [r[0] for r in self.conn.execute(
             f"SELECT DISTINCT t.accounting_month {BASE_FROM} ORDER BY 1")]
         cards = []
@@ -138,7 +138,7 @@ class Analytics:
             f"SELECT 1 {BASE_FROM} WHERE t.accounting_month BETWEEN ? AND ? LIMIT 1", (start, end)
         ).fetchone() is not None
 
-    # ------------------------------------------------------------ FR-15
+    # ------------------------------------------------------------
     @tool
     def spend_by_category(self, start: str, end: str, card: str | None = None) -> dict:
         """Ay aralığında kategori bazında harcama: tutar, yüzde, işlem adedi."""
@@ -165,7 +165,7 @@ class Analytics:
             ],
         })
 
-    # ------------------------------------------------------------ FR-16
+    # ------------------------------------------------------------
     @tool
     def monthly_trend(self, category: str | None = None, months: int = 3, end: str | None = None) -> dict:
         """Son `months` ayın aylık harcaması (kategori verilmezse toplam)."""
@@ -190,7 +190,7 @@ class Analytics:
 
     @tool
     def category_changes(self, month: str) -> dict:
-        """FR-16: kategori bazında önceki aya ve önceki 3 ay ortalamasına göre değişim."""
+        """Kategori bazında önceki aya ve önceki 3 ay ortalamasına göre değişim."""
         month = _month(month, "month")
         window = [_shift(month, -i) for i in range(4)]  # month, -1, -2, -3
         rows = self.conn.execute(
@@ -218,7 +218,7 @@ class Analytics:
         result.sort(key=lambda x: x["current"], reverse=True)
         return ok({"month": month, "compared_months": prev_months_with_data, "categories": result})
 
-    # ------------------------------------------------------------ FR-17
+    # ------------------------------------------------------------
     @tool
     def spend_by_card(self, start: str, end: str) -> dict:
         """Kart bazında harcama dağılımı."""
@@ -257,7 +257,7 @@ class Analytics:
                           start: str | None = None, end: str | None = None,
                           min_amount: float | None = None, max_amount: float | None = None,
                           card: str | None = None, txn_type: str | None = None, limit: int = 50) -> dict:
-        """Filtrelere uyan işlemler (dayanak işlem listesi, FR-27)."""
+        """Filtrelere uyan işlemler (dayanak işlem listesi)."""
         where, params = ["1=1"], []
         if merchant:
             where.append("(instr(t.merchant, ?) > 0 OR instr(upper(t.raw_description), ?) > 0)")
@@ -295,7 +295,7 @@ class Analytics:
         txns = [_txn_dict(r) for r in rows]
         return ok({"count": len(txns), "total": round(sum(t["amount"] for t in txns), 2), "transactions": txns})
 
-    # ------------------------------------------------------------ FR-18
+    # ------------------------------------------------------------
     @tool
     def find_subscriptions(self, month: str | None = None) -> dict:
         """Düzenli tekrar eden ödemeler ve farklı kartlardan çekilen mükerrer abonelikler.
@@ -371,7 +371,7 @@ class Analytics:
             "monthly_total": round(sum(s["monthly_amount"] for s in subscriptions), 2),
         })
 
-    # ------------------------------------------------------------ FR-19
+    # ------------------------------------------------------------
     @tool
     def find_anomalies(self, start: str, end: str) -> dict:
         """Aralıktaki anormal işlemler.
@@ -440,10 +440,10 @@ class Analytics:
         anomalies = sorted(found.values(), key=lambda a: (a["date"], a["id"]))
         return ok({"start": start, "end": end, "anomalies": anomalies})
 
-    # ------------------------------------------------------------ FR-20
+    # ------------------------------------------------------------
     @tool
     def installment_load(self, months_ahead: int = 6) -> dict:
-        """Henüz ekstrede görünmemiş kalan taksitler, gelecek ekstre aylarına göre (BR-04: ekstre ayı).
+        """Henüz ekstrede görünmemiş kalan taksitler, gelecek ekstre aylarına göre (ekstre ayı).
 
         Her taksit planı (kart + merchant + alışveriş tarihi + taksit sayısı) için görülen en büyük taksit
         numarası ve o taksitin ekstre ayı alınır; sonraki her taksit bir sonraki ekstre ayına düşer.
@@ -482,7 +482,7 @@ class Analytics:
         return ok({"as_of": last, "months": months, "total": tl(sum(per_month.values())),
                    "plans": sorted(plans, key=lambda p: p["purchase_date"])})
 
-    # ------------------------------------------------------------ FR-21
+    # ------------------------------------------------------------
     @tool
     def card_fees(self, start: str, end: str) -> dict:
         """Kart bazında maliyetler: yıllık ücret/aidat, faiz, nakit avans ücreti, vergi (BSMV/KKDF)."""
