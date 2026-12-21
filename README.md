@@ -703,3 +703,12 @@ python evaluate.py --bolum soru --sorular 1,2,9     # soru bölümünde yalnızc
 - Aynı sonuç `reports/degerlendirme_<tarih-saat>.md` dosyasına yazılır. Ayrıntılı kayıt (hangi sorunun neden başarısız olduğu) aynı klasördeki `.log` dosyasındadır.
 
 ---
+
+## Ekran görüntüleri
+
+Uygulamanın test sırasında alınmış ekran görüntüleri [`EkranGoruntuleri/`](EkranGoruntuleri/) klasöründedir:
+
+- **Ekstre yükleme:** `finans_yukle_cmd_1.png`, `finans_yukle_cmd_2.png`
+- **Soru-cevap:** `finans_sor_cmd_1.png`, `finans_sor_cmd_2.png`, `finans_sor_cmd_3.png`
+- **Aylık rapor (terminal ve HTML):** `finans_rapor_cmd_1.png`, `finans_rapor_cmd_2.png`, `finans_rapor_cmd_3.png`
+- **Değerlendirme (`evaluate.py`):** `Evaluate_ekstre.png` (ekstre doğrulaması), `Evaluate_tespit_2.png` (kategorizasyon + tespit)
